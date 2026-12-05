@@ -6,7 +6,7 @@ The bandgap reference is integrated into **slot 4** of the Chipalooza GF180MCU h
 
 [![Layered view of the whole slot 4 layout](images/slot4-design.png)](images/slot4-design.png)
 
-The whole slot, drawn from the submitted GDS in the same way as the core picture below it. The pin row is on the left edge; the pad pins are on the right. Elevations are illustrative, not foundry stack dimensions.
+The whole-slot illustration and wiring overview predate the twelve digital-output tie-offs at the left pin row. The pad pins are on the right. Layer heights are illustrative.
 
 [![Layered view of the released bandgap core](images/bandgap-design.png)](images/bandgap-design.png)
 
@@ -34,7 +34,9 @@ The wiring by net. Panels (a) to (c) enlarge the output plate, the crossing in f
 | `dvss` | `vss_3v3` | Kept separate from `avss` inside the slot |
 | `b0` … `b6` | `dig_in[0]` … `dig_in[6]` | Trim code, 3.3 V logic, `b0` is the LSB; the review simulations use code 72 |
 
-Unconnected, pin metal only: `s4_an[1]`, `dig_in[7..23]`, `dig_out[0..11]`, `analog_bus0..3`, `vbias`, `ibias0`, `ibias1`, `clk`, `reset`, `enable`.
+Each unused 3.3 V digital output (`dig_out[0]` through `dig_out[11]`) connects to `vss_3v3` through its own 0.50 µm × 0.28 µm M3 resistor (`rm3`). A short M3 collector joins the slot’s existing digital-ground strap. Each resistor gives the harness multiplexer a defined low while preserving its input’s port name for LVS.
+
+Only the original pin metal is present on `s4_an[1]`, `dig_in[7..23]`, `analog_bus0..3`, `vbias`, `ibias0`, `ibias1`, `clk`, `reset`, `enable`.
 
 The trim code is bits 6:0 of slot 4's 24-bit digital word. The harness RTL, the wrapper symbol and the frame's extracted layout netlist all connect `dig_in[k]` to bit `k` of that word (harness commit `cd6eca2`). The trim inputs drive transistor gates only, so a latched high bit cannot feed current into the block while its supplies are switched off.
 
@@ -65,20 +67,20 @@ The first version matched LVS but failed DRC with 17 violations. All three cause
 
 ## Verification
 
-Run inside the pinned IIC-OSIC-TOOLS image by [`slot4-verify.yml`](../.github/workflows/slot4-verify.yml): [workflow run](https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/43537212548) on `main` at `10ad866`. The workflow reruns on every push to `main` that touches the slot's files. The printed verdict is saved as [`layout/slot4/verification.json`](../layout/slot4/verification.json).
+The pinned IIC-OSIC-TOOLS image verified the tie-off GDS in [`slot4-verify.yml`](../.github/workflows/slot4-verify.yml) at commit `4266fe2`. [Workflow run](https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/47555875087). The workflow reruns on every push to `main` that touches the slot's files. The printed verdict is saved as [`layout/slot4/verification.json`](../layout/slot4/verification.json).
 
 | Check | Result |
 | --- | --- |
-| Rebuild from source equals the committed GDS | Yes; uncompressed SHA-256 `591e1952…9cbc35` |
+| Rebuild from source equals the committed GDS | Yes; uncompressed SHA-256 `fa399a91…8a53f9` |
 | Foundry DRC, top cell `slot_4`, flat | 0 violations, 776 rules executed |
-| Antenna rules | Part of the same deck run (24 rules); 0 violations |
+| Antenna rules | Included in the same deck run, 0 violations |
 | Density reported by the deck | COMP 38.2 %, poly 15.5 %, M1 48.6 %, M2 47.3 %, M3 50.1 %, M4 51.2 %, M5 54.1 % |
-| Foundry LVS against [`slot_4.spice`](../layout/slot4/slot_4.spice) | Match; 113 combined devices on each side |
-| Top-level nets extracted by LVS | `avdd,vdd_5v0` · `avss,vss_5v0` · `dvdd,vdd_3v3` · `dvss,vss_3v3` · `s4_an[0],vref` · `b0,dig_in[0]` … `b6,dig_in[6]` |
+| Foundry LVS against [`slot_4.spice`](../layout/slot4/slot_4.spice) | Match, 125 combined devices on each side, including 12 `rm3` resistors |
+| Top-level nets extracted by LVS | `avdd,vdd_5v0` · `avss,vss_5v0` · `dvdd,vdd_3v3` · `dvss,vss_3v3` · `s4_an[0],vref` · `b0,dig_in[0]` … `b6,dig_in[6]` · twelve distinct `dig_out` pins |
 
-The extracted net names carry both the core label and the harness label, which shows each harness pin on the intended core net. [`slot_4.spice`](../layout/slot4/slot_4.spice) is the released core netlist with its ports renamed to the harness pins; the slot adds no devices.
+The extracted net names carry both the core label and the harness label, which shows each harness pin on the intended core net. [`slot_4.spice`](../layout/slot4/slot_4.spice) contains the released core with its ports mapped to the harness and twelve `rm3` instances, one from each digital output to `vss_3v3`.
 
-Before the GDS is written, the builder itself checks every added shape against the flattened core and wrapper: clearances, via enclosure, dummy spacing, the 30 µm slot rule, the density minimums, and a metal-only connectivity extraction that requires each core port to merge with exactly its harness pin and nothing else.
+Before the GDS is written, the builder itself checks every added shape against the flattened core and wrapper: clearances, via enclosure, dummy spacing, the 30 µm slot rule, the density minimums, and extracted connectivity. Each core port must merge with exactly its harness pin. Each of the twelve extracted `rm3` devices must connect one distinct output to the digital-ground rail.
 
 ## Rebuild
 
@@ -95,7 +97,6 @@ bash layout/verify_slot4.sh                    # foundry DRC and LVS, inside the
 These need a decision from the designer or the harness maintainer before the slot is frozen.
 
 - **Harness top level not run.** The slot was verified on its own. The harness `get_project_gds.sh` placement, Magic/netgen top-level LVS, top-level fill and the chip-level DRC were not run here. The slot already carries its own dummy fill; the harness fill step should be checked against it.
-- **`dig_out[11:0]` are left unconnected.** In the harness, `dig_out = (select & dig_ena) ? proj_dig_out : dig_out_relay`, and the same `select & dig_ena` opens the latches that take the trim code. So whenever a trim code is written to slot 4, the harness multiplexer is looking at twelve floating pins. Nothing in the bandgap depends on them, but the harness sees undefined levels on its digital-output chain for as long as `dig_ena` is high. Tying the twelve pins to `vss_3v3` inside the slot would give a defined zero; it was not done because it shorts twelve harness nets to ground inside the user cell, which the maintainer should agree to first.
 - **Trim code at power-up and on deselect.** The core has no stored default. The harness latches power up in an arbitrary state, and the harness procedure writes zeros before a slot is deselected, so the trim code has to be written each time slot 4 is selected: put the code on the digital bus and pulse `dig_ena`.
 - **Output loading.** vref is a high-impedance output, and the wrapper's analog pin is the direct pad connection, not the pad's ESD-resistor pin. Measure it with a high-impedance instrument or a buffer.
 - **Supply choice.** `avdd` uses the gated 5 V rail and `dvdd` the gated 3.3 V rail. Confirm these are the intended operating supplies.

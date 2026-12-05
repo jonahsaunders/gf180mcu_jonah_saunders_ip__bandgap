@@ -40,6 +40,9 @@ GRID = 5  # nm
 COMP, POLY = 22, 30
 M1, VIA1, M2, VIA2, M3, VIA3, M4, VIA4, M5 = 34, 35, 36, 38, 42, 40, 46, 41, 81
 FUSETOP = 75
+M3_RES = (110, 13)  # Metal3_Res marking purpose, intersected with M3 by LVS
+DIG_OUT = [f"dig_out[{i}]" for i in range(12)]
+TIE_LENGTH, TIE_WIDTH = 0.50, 0.28  # rm3 body, um
 STACK = [M1, VIA1, M2, VIA2, M3, VIA3, M4, VIA4, M5]
 METALS = [M1, M2, M3, M4, M5]
 LOWER = [M1, M2, M3, M4]
@@ -65,8 +68,8 @@ PIN_MAP = {
 CLEARANCE = {M1: 0.50, M2: 0.50, M3: 0.50, M4: 0.50, M5: 0.90}
 MIN_SPACE = {M1: 0.23, M2: 0.28, M3: 0.28, M4: 0.28, M5: 0.46}
 MIN_WIDTH = {M1: 0.23, M2: 0.28, M3: 0.28, M4: 0.28, M5: 0.44}
-# Only here, where seven 0.29 um pin lines leave the pin row on its 0.58 um
-# pitch, is added metal allowed down to the foundry minimum spacing.
+# At the digital pin row the output ties and trim inputs share the wrapper's
+# 0.58 um pitch, so the foundry minimum spacing applies here.
 PIN_ESCAPE = (0.0, 150.0, 30.0, 165.0)
 VIA_SIZE = 0.26
 VIA_MARGIN = 0.60  # cluster centre to metal edge: 0.21 um enclosure of the cuts
@@ -120,6 +123,7 @@ class Plan:
         self.notes = {}  # net -> [description]
         self.dense = []  # windows where every via lattice point is used
         self.fill = {}  # layer -> Region of dummy fill (datatype 4)
+        self.rm3_markers = []
 
     def add(self, net, layer, x0, y0, x1, y1):
         self.shapes.setdefault(net, {}).setdefault(layer, []).append(
@@ -346,6 +350,17 @@ def plan_routes(pins, wrapper_layout):
         "trim-bit band; M5 plate merged with the core's 50.4 um edge strap",
     )
 
+    # Each output lands on its own marked M3 neck. A narrow M3 collector
+    # joins the far terminals to the existing five-metal DVSS stripe.
+    for pin in DIG_OUT:
+        _, bottom, right, _ = pin_um(pin, M3)
+        y = bottom + 0.005
+        plan.add("dvss", M3, right, y, 3.30, y + TIE_WIDTH)
+        plan.rm3_markers.append(box(2.40, y, 2.40 + TIE_LENGTH, y + TIE_WIDTH))
+    collector_top = um(max(marker.top for marker in plan.rm3_markers))
+    plan.add("dvss", M3, 3.00, 147.50, 3.30, collector_top)
+    plan.note("dig_out[0..11]", "individual rm3 resistors to the vss_3v3 strap on M3")
+
     # ---- b0..b6 -> dig_in[0..6] -------------------------------------------
     # The pins are 0.29 um metal-3 lines on a 0.58 um pitch. Each leaves the
     # pin row by a short staircase onto a 2 um pad, rises on metal 4 and runs
@@ -487,6 +502,8 @@ def assemble(plan):
                 target.insert(item)
     for layer in sorted(plan.fill):
         top.shapes(layout.layer(layer, 4)).insert(plan.fill[layer])
+    for marker in plan.rm3_markers:
+        top.shapes(layout.layer(*M3_RES)).insert(marker)
     return layout, wrapper_layout
 
 
@@ -518,7 +535,7 @@ def choose_poly_fill(plan, core_poly_area, slot_area):
 
 
 def extract_nets(layout, cell_name):
-    """Metal-only connectivity (no devices): returns [(labels, bbox)] per net."""
+    """Extract metal nets and terminal label sets for each M3 tie resistor."""
     flat = k.Layout()
     flat.dbu = layout.dbu
     target = flat.create_cell("FLAT")
@@ -531,6 +548,12 @@ def extract_nets(layout, cell_name):
         layers[number] = extractor.make_layer(flat.layer(number, 0), f"l{number}")
     # A via4 cut under FuseTop contacts the MIM top plate, not metal 4.
     layers[VIA4] = layers[VIA4] - fuse
+    marker = extractor.make_layer(flat.layer(*M3_RES), "metal3_res")
+    body = layers[M3] & marker
+    layers[M3] = layers[M3] - marker
+    extractor.extract_devices(
+        k.DeviceExtractorResistor("rm3", 0.09), {"R": body, "C": layers[M3]}
+    )
     for number in STACK:
         extractor.connect(layers[number])
     for lower, upper in zip(STACK, STACK[1:]):
@@ -540,11 +563,16 @@ def extract_nets(layout, cell_name):
         extractor.connect(layers[metal], labels)
     extractor.extract_netlist()
     circuit = extractor.netlist().circuit_by_name("FLAT")
-    nets = []
-    for net in circuit.each_net():
-        names = frozenset(part for part in net.name.split(",") if part)
-        nets.append(names)
-    return nets
+
+    def labels(net):
+        return frozenset(part for part in net.name.split(",") if part)
+
+    nets = [labels(net) for net in circuit.each_net()]
+    resistors = [
+        frozenset(labels(device.net_for_terminal(t)) for t in ("A", "B"))
+        for device in circuit.each_device()
+    ]
+    return nets, resistors
 
 
 def check(layout, wrapper_layout, plan):
@@ -724,13 +752,19 @@ def check(layout, wrapper_layout, plan):
         names[layer]: plan.fill[layer].count() for layer in plan.fill
     }
 
-    # 3. Connectivity. Metal-only extraction of the core, the wrapper and the
-    #    finished slot: every core port must merge with exactly its harness pin,
-    #    and the net count must drop by exactly the number of connections made
-    #    (a short to any unlabeled net would lower it further).
-    core_nets = extract_nets(layout, CORE)
-    wrapper_nets = extract_nets(wrapper_layout, wrapper_layout.top_cell().name)
-    slot_nets = extract_nets(layout, TOP)
+    # 3. Extract the metal nets with the marked M3 bodies treated as devices.
+    # Each tie must have exactly its named output and the digital ground rail
+    # as terminals. Each core port must still join only its harness pin.
+    core_nets, _ = extract_nets(layout, CORE)
+    wrapper_nets, _ = extract_nets(wrapper_layout, wrapper_layout.top_cell().name)
+    slot_nets, resistors = extract_nets(layout, TOP)
+    ground = frozenset(("dvss", "vss_3v3"))
+    expected_ties = {frozenset((frozenset((pin,)), ground)) for pin in DIG_OUT}
+    if len(resistors) != len(DIG_OUT) or set(resistors) != expected_ties:
+        raise RuntimeError(
+            f"expected one rm3 from each digital output to DVSS: {resistors}"
+        )
+    report["rm3_ties_to_vss_3v3"] = DIG_OUT
     expected_groups = {frozenset((a, b)) for a, b in PIN_MAP.items()}
     labeled = {names for names in slot_nets if names}
     harness_names = set().union(*[names for names in wrapper_nets if names])
@@ -740,10 +774,11 @@ def check(layout, wrapper_layout, plan):
     for names in labeled:
         if len(names) > 1 and names not in expected_groups:
             raise RuntimeError(f"unexpected short between {sorted(names)}")
+    remaining_pins = harness_names.difference(DIG_OUT)
     unconnected = sorted(
         next(iter(names))
         for names in labeled
-        if len(names) == 1 and next(iter(names)) in harness_names
+        if len(names) == 1 and next(iter(names)) in remaining_pins
     )
     if len(slot_nets) != len(core_nets) + len(wrapper_nets) - len(PIN_MAP):
         raise RuntimeError(
@@ -762,8 +797,7 @@ def check(layout, wrapper_layout, plan):
 def slot_netlist(pins_in_order):
     """The released core netlist with its ports renamed to the harness pins.
 
-    The slot adds wiring only, so its reference netlist is the core's device
-    list under the wrapper's port list; unused harness pins stay unconnected.
+    The wrapper also has one metal resistor per unused digital output.
     """
     lines = [
         "* slot_4: Bandgap_Core_Res wired to the Chipalooza slot4_wrapper pins.",
@@ -794,6 +828,11 @@ def slot_netlist(pins_in_order):
         tokens[1:] = [PIN_MAP.get(token, token) for token in tokens[1:]]
         lines.append(" ".join(tokens))
         devices += 1
+    for index, pin in enumerate(DIG_OUT):
+        lines.append(
+            f"Rtie{index} {pin} vss_3v3 rm3 W={TIE_WIDTH:g}u L={TIE_LENGTH:g}u"
+        )
+        devices += 1
     lines.append(".ends slot_4")
     return "\n".join(lines) + "\n", devices
 
@@ -803,7 +842,7 @@ WRAPPER_PORTS = (
     ["s4_an[0]", "s4_an[1]", "vdd_3v3", "vss_5v0", "vdd_5v0", "vss_3v3"]
     + [f"analog_bus{i}" for i in (3, 2, 1, 0)]
     + ["vbias", "ibias0", "ibias1"]
-    + [f"dig_out[{i}]" for i in range(12)]
+    + DIG_OUT
     + [f"dig_in[{i}]" for i in range(24)]
     + ["reset", "enable", "clk"]
 )
@@ -873,17 +912,17 @@ def main():
         ],
         "core": {
             "cell": CORE,
-            "source": str(CORE_GDS.relative_to(REPOSITORY)),
+            "source": CORE_GDS.relative_to(REPOSITORY).as_posix(),
             "source_sha256": sha256(CORE_GDS.read_bytes()),
             "placement": f"mirror about x axis, origin at ({CORE_X}, {CORE_Y}) um",
         },
         "wrapper": {
-            "source": str(WRAPPER_GDS.relative_to(REPOSITORY)),
+            "source": WRAPPER_GDS.relative_to(REPOSITORY).as_posix(),
             "source_sha256": sha256(WRAPPER_GDS.read_bytes()),
         },
         "pin_map": PIN_MAP,
         "reference_netlist": {
-            "path": str(SLOT_NETLIST.relative_to(REPOSITORY)),
+            "path": SLOT_NETLIST.relative_to(REPOSITORY).as_posix(),
             "devices": devices,
         },
         "traces": plan.notes,

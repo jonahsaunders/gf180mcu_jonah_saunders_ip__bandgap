@@ -1,13 +1,13 @@
 {
-  "note": "Copied from the job log of the workflow run below; the run rebuilt the slot from source, found it identical to the committed GDS and ran the installed, unedited GF180MCU-D decks.",
-  "run_url": "https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/43537212548",
-  "commit": "10ad866",
+  "note": "The linked workflow rebuilt the slot from source, compared it to the committed GDS and ran the installed GF180MCU-D verification decks. The result is copied from its job log.",
+  "run_url": "https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/47555875087",
+  "commit": "4266fe2fadd52413d216e233112b85844c5d170f",
   "image": "hpretl/iic-osic-tools@sha256:5d6adf1f437cd0f2f8f8614488ec3c247ba8c768f4663a25d5e997b30ccb13b0",
   "result": {
     "top_cell": "slot_4",
     "rebuild_matches_committed_gds": true,
-    "gds_sha256_uncompressed": "591e195214dfb28fd969cc7c6aca571d75e274936c0a95c848bfe9274b9cbc35",
-    "gds_gz_sha256": "e98336cf78c769e738652885e6301ed716005e2d04f459824a50ed5997bd6e32",
+    "gds_sha256_uncompressed": "fa399a9171a877c8c599fc8110898422c3323fb8982a2941477f41b7798a53f9",
+    "gds_gz_sha256": "5114e73f0c63ff027452ac8f6ba75aa870bc7aca42ad1751685afd3eda713faa",
     "top_cells": [
       "slot_4"
     ],
@@ -23,7 +23,7 @@
         "poly2": 15.505,
         "metal1": 48.585,
         "metal2": 47.341,
-        "metal3": 50.054,
+        "metal3": 50.055,
         "metal4": 51.168,
         "metal5": 54.105
       },
@@ -46,7 +46,8 @@
         "pfet_05v0": 33,
         "pnp_05p00x05p00": 3,
         "pplus_u": 1,
-        "ppolyf_u_1k": 9
+        "ppolyf_u_1k": 9,
+        "rm3": 12
       },
       "schematic_devices_after_combination": {
         "CAP_MIM_2F0FF": 2,
@@ -57,7 +58,8 @@
         "PFET_05V0": 33,
         "PNP_05P00X05P00": 3,
         "PPLUS_U": 1,
-        "PPOLYF_U_1K": 9
+        "PPOLYF_U_1K": 9,
+        "RM3": 12
       },
       "layout_top_pins": [
         "avdd,vdd_5v0",
@@ -69,6 +71,18 @@
         "b4,dig_in[4]",
         "b5,dig_in[5]",
         "b6,dig_in[6]",
+        "dig_out[0]",
+        "dig_out[10]",
+        "dig_out[11]",
+        "dig_out[1]",
+        "dig_out[2]",
+        "dig_out[3]",
+        "dig_out[4]",
+        "dig_out[5]",
+        "dig_out[6]",
+        "dig_out[7]",
+        "dig_out[8]",
+        "dig_out[9]",
         "dvdd,vdd_3v3",
         "dvss,vss_3v3",
         "s4_an[0],vref"
@@ -77,5 +91,5 @@
     },
     "pass": true
   },
-  "branch": "main"
+  "branch": "fix/slot4-digital-output-tieoffs"
 }

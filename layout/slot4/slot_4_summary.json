@@ -33,7 +33,7 @@
   },
   "reference_netlist": {
     "path": "layout/slot4/slot_4.spice",
-    "devices": 533
+    "devices": 545
   },
   "traces": {
     "vref": [
@@ -50,6 +50,9 @@
     ],
     "dvss": [
       "30 um stripe and riser, all five metals strapped (M3/M4 stop where the trim bits cross); two 24 um M4 underpasses, M3 doubled outside the trim-bit band; M5 plate merged with the core's 50.4 um edge strap"
+    ],
+    "dig_out[0..11]": [
+      "individual rm3 resistors to the vss_3v3 strap on M3"
     ],
     "b0..b6": [
       "2 um tracks: M3 pad at the pin row, M4 riser, M3+M4 in parallel for the 465 um run, 23 um M5 bridge, M3 for the last 77 um into the core pads; 12 cuts at every layer change"
@@ -78,6 +81,20 @@
       "metal4": 7050,
       "metal5": 7298
     },
+    "rm3_ties_to_vss_3v3": [
+      "dig_out[0]",
+      "dig_out[1]",
+      "dig_out[2]",
+      "dig_out[3]",
+      "dig_out[4]",
+      "dig_out[5]",
+      "dig_out[6]",
+      "dig_out[7]",
+      "dig_out[8]",
+      "dig_out[9]",
+      "dig_out[10]",
+      "dig_out[11]"
+    ],
     "metal_nets": {
       "core": 73,
       "wrapper": 70,
@@ -106,18 +123,6 @@
       "dig_in[7]",
       "dig_in[8]",
       "dig_in[9]",
-      "dig_out[0]",
-      "dig_out[10]",
-      "dig_out[11]",
-      "dig_out[1]",
-      "dig_out[2]",
-      "dig_out[3]",
-      "dig_out[4]",
-      "dig_out[5]",
-      "dig_out[6]",
-      "dig_out[7]",
-      "dig_out[8]",
-      "dig_out[9]",
       "enable",
       "ibias0",
       "ibias1",
@@ -126,5 +131,5 @@
       "vbias"
     ]
   },
-  "gds_sha256_uncompressed": "591e195214dfb28fd969cc7c6aca571d75e274936c0a95c848bfe9274b9cbc35"
+  "gds_sha256_uncompressed": "fa399a9171a877c8c599fc8110898422c3323fb8982a2941477f41b7798a53f9"
 }
