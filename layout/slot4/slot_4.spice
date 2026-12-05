@@ -541,4 +541,16 @@ MM9 bgsu1 bgsu1 bgsu2 vss_5v0 nfet_03v3 W=1.0u L=2.0u
 MM10 bgsu2 bgsu2 vss_5v0 vss_5v0 nfet_03v3 W=1.0u L=2.0u
 MM22 auxsu1 auxsu1 auxsu2 vss_5v0 nfet_03v3 W=1.0u L=2.0u
 MM23 auxsu2 auxsu2 vss_5v0 vss_5v0 nfet_03v3 W=1.0u L=2.0u
+Rtie0 dig_out[0] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie1 dig_out[1] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie2 dig_out[2] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie3 dig_out[3] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie4 dig_out[4] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie5 dig_out[5] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie6 dig_out[6] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie7 dig_out[7] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie8 dig_out[8] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie9 dig_out[9] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie10 dig_out[10] vss_3v3 rm3 W=0.28u L=0.5u
+Rtie11 dig_out[11] vss_3v3 rm3 W=0.28u L=0.5u
 .ends slot_4
