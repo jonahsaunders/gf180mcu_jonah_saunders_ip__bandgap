@@ -1,8 +1,8 @@
 {
   "image": "docs/images/slot4-design.png",
-  "image_sha256": "cb985d5a66377a94c62acabee9fa52cea12ad91e0c6af7c1284a6591215949cc",
+  "image_sha256": "6df6c1415ee205919e5d72302de9eaf66abc391694b52ca3d9f9e149cfc17098",
   "source_gds": "gds/slot_4.gds.gz",
-  "source_gds_sha256_uncompressed": "591e195214dfb28fd969cc7c6aca571d75e274936c0a95c848bfe9274b9cbc35",
+  "source_gds_sha256_uncompressed": "fa399a9171a877c8c599fc8110898422c3323fb8982a2941477f41b7798a53f9",
   "top_cell": "slot_4",
   "bounds_um": [
     0.0,
@@ -59,8 +59,8 @@
     {
       "layer": 42,
       "name": "M3",
-      "gds_area_um2": 263234.536,
-      "trapezoids": 13549
+      "gds_area_um2": 263239.554,
+      "trapezoids": 13585
     },
     {
       "layer": 40,

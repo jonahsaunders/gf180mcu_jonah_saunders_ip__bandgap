@@ -6,7 +6,7 @@ The bandgap reference is integrated into **slot 4** of the Chipalooza GF180MCU h
 
 [![Layered view of the whole slot 4 layout](images/slot4-design.png)](images/slot4-design.png)
 
-The whole-slot illustration and wiring overview predate the twelve digital-output tie-offs at the left pin row. The pad pins are on the right. Layer heights are illustrative.
+The whole-slot view is rendered from the submission GDS. The digital pin row is on the left and the dedicated pad pins are on the right. Layer heights are illustrative.
 
 [![Layered view of the released bandgap core](images/bandgap-design.png)](images/bandgap-design.png)
 
@@ -14,7 +14,7 @@ The released core on its own. In the slot it is mirrored top to bottom and sits 
 
 [![Slot 4 wiring by net, with three details](../layout/slot4/slot4-integration.png)](../layout/slot4/slot4-integration.png)
 
-The wiring by net. Panels (a) to (c) enlarge the output plate, the crossing in front of the core, and the pin row.
+Panels (a) and (b) show the output plate and the supply crossing at the core edge. Panel (c) shows the digital pin row, with an orange marker for each of the twelve M3 tie-off resistors.
 
 ## What is in the slot
 
@@ -35,6 +35,10 @@ The wiring by net. Panels (a) to (c) enlarge the output plate, the crossing in f
 | `b0` … `b6` | `dig_in[0]` … `dig_in[6]` | Trim code, 3.3 V logic, `b0` is the LSB; the review simulations use code 72 |
 
 Each unused 3.3 V digital output (`dig_out[0]` through `dig_out[11]`) connects to `vss_3v3` through its own 0.50 µm × 0.28 µm M3 resistor (`rm3`). A short M3 collector joins the slot’s existing digital-ground strap. Each resistor gives the harness multiplexer a defined low while preserving its input’s port name for LVS.
+
+[![Twelve marked M3 resistors connect the digital outputs to the 3.3 V ground strap](images/slot4-tieoff-after.png)](images/slot4-tieoff-after.png)
+
+The close-up is rotated 90° clockwise so the bit numbers read left to right. [Pin row before the tie-offs](images/slot4-tieoff-before.png).
 
 Only the original pin metal is present on `s4_an[1]`, `dig_in[7..23]`, `analog_bus0..3`, `vbias`, `ibias0`, `ibias1`, `clk`, `reset`, `enable`.
 

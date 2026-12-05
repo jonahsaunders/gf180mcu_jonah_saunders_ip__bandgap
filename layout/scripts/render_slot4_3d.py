@@ -118,9 +118,9 @@ def main():
     PROVENANCE.write_text(
         json.dumps(
             {
-                "image": str(PNG.relative_to(REPOSITORY)),
+                "image": PNG.relative_to(REPOSITORY).as_posix(),
                 "image_sha256": hashlib.sha256(PNG.read_bytes()).hexdigest(),
-                "source_gds": str(GDS.relative_to(REPOSITORY)),
+                "source_gds": GDS.relative_to(REPOSITORY).as_posix(),
                 "source_gds_sha256_uncompressed": hashlib.sha256(
                     gzip.decompress(GDS.read_bytes())
                 ).hexdigest(),

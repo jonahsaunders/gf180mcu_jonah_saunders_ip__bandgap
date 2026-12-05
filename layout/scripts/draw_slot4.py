@@ -180,7 +180,7 @@ def main():
             (474, 182, 600, 246),
             "b",
         ),
-        ("Pin row: 0.29 µm pins\nstep onto 2 µm tracks", (-2, 150, 34, 226), "c"),
+        ("Digital pin row\n12 rm3 tie-offs in orange", (-1, 146, 10.5, 163), "c"),
     ]
     for column, (title, window, tag) in enumerate(zooms):
         ax = fig.add_subplot(grid[1, column])
@@ -194,6 +194,17 @@ def main():
             (slot.M5,),
             vias=True,
         )
+        if tag == "c":
+            for marker in plan.rm3_markers:
+                ax.add_patch(
+                    Rectangle(
+                        (slot.um(marker.left), slot.um(marker.bottom)),
+                        slot.um(marker.width()),
+                        slot.um(marker.height()),
+                        facecolor="#D55E00",
+                        edgecolor="none",
+                    )
+                )
         ax.set_title(f"({tag}) {title}", fontsize=8, pad=5)
         ax.set_xlabel("x (µm)")
         if column == 0:

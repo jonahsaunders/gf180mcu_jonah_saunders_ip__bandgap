@@ -1,4 +1,4 @@
-<!-- Direct Xschem export of Bandgap_Core.sch; SHA-256: 8495e03e2719bad0c11659aa68c36efbe879ec8743c3b4d5c628f17122432f0a. GF180 symbol geometry: Copyright 2022 GlobalFoundries PDK Authors, Apache-2.0; see ../../LICENSE-GF180.txt. -->
+<!-- Xschem-exported geometry with device labels synchronized to Bandgap_Core.sch; source SHA-256: e7b575b29dc6e0036e34bc19196b48b8e401b6a4a9602fdfb757c46d886aed65. GF180 symbol geometry: Copyright 2022 GlobalFoundries PDK Authors, Apache-2.0; see ../../LICENSE-GF180.txt. -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2340" height="1644" version="1.1">
 <style type="text/css">
 .l0{
@@ -1622,11 +1622,11 @@ text {font-family: Sans-Serif;}
 <text fill="#175ea8"  xml:space="preserve" font-size="8.424" transform="translate(829.5, 885.237)" >vbp_i</text>
 <text fill="#175ea8"  xml:space="preserve" font-size="8.424" transform="translate(856.5, 939.237)" >avss</text>
 <text fill="#175ea8"  xml:space="preserve" font-size="8.424" transform="translate(730.5, 939.237)" >avss</text>
-<text fill="#666600"  xml:space="preserve" font-size="6.24" transform="translate(861, 1065.42)" >1 * 2e-6 / 20.193e-6</text>
+<text fill="#666600"  xml:space="preserve" font-size="6.24" transform="translate(861, 1065.42)" >1 * 2e-6 / 20.19e-6</text>
 <text fill="#172533"  xml:space="preserve" font-size="6.24" transform="translate(861, 1054.92)" >nwell</text>
 <text fill="#ff0000"  xml:space="preserve" font-size="4.68" transform="translate(840, 1052.75)" >B</text>
 <text fill="#172533"  xml:space="preserve" font-size="6.24" transform="translate(861, 1044.42)" >XR3</text>
-<text fill="#666600"  xml:space="preserve" font-size="6.24" transform="translate(861, 1119.42)" >1 * 1e-6 / 232.532e-6</text>
+<text fill="#666600"  xml:space="preserve" font-size="6.24" transform="translate(861, 1119.42)" >1 * 1e-6 / 232.53e-6</text>
 <text fill="#172533"  xml:space="preserve" font-size="6.24" transform="translate(861, 1108.92)" >pplus_u</text>
 <text fill="#ff0000"  xml:space="preserve" font-size="4.68" transform="translate(840, 1106.75)" >B</text>
 <text fill="#172533"  xml:space="preserve" font-size="6.24" transform="translate(861, 1098.42)" >XR4</text>
@@ -1734,7 +1734,7 @@ text {font-family: Sans-Serif;}
 <text fill="#ff0000"  xml:space="preserve" font-size="4.68" transform="translate(1512, 1108.25)" >B</text>
 <text fill="#ff0000"  xml:space="preserve" font-size="4.68" transform="translate(1490, 1108.25)" >G</text>
 <text fill="#172533"  xml:space="preserve" font-size="6.24" transform="translate(1518, 1103.26)" >nfet_05v0</text>
-<text fill="#666600"  xml:space="preserve" font-size="6.24" transform="translate(1518.75, 1123.92)" >1 x 0.646u / 8u</text>
+<text fill="#666600"  xml:space="preserve" font-size="6.24" transform="translate(1518.75, 1123.92)" >1 x 0.65u / 8u</text>
 <text fill="#666600"  xml:space="preserve" font-size="6.24" transform="translate(1518.75, 1116.42)" >nf=1</text>
 <text fill="#172533"  xml:space="preserve" font-size="6.24" transform="translate(1490, 1097.67)" >XN3</text>
 <text fill="#ff0000"  xml:space="preserve" font-size="4.68" transform="translate(1218.5, 902.749)" >D</text>
