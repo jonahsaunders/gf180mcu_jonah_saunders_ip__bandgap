@@ -10,7 +10,6 @@ on:
   push:
     branches:
       - main
-      - fix/slot4-digital-output-tieoffs
     paths:
       - "gds/**"
       - "layout/slot4/**"
