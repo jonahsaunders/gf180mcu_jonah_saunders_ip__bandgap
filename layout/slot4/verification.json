@@ -1,13 +1,13 @@
 {
   "note": "The linked workflow rebuilt the slot from source, compared it to the committed GDS and ran the installed GF180MCU-D verification decks. The result is copied from its job log.",
-  "run_url": "https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/47555875087",
-  "commit": "4266fe2fadd52413d216e233112b85844c5d170f",
+  "run_url": "https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/48152695543",
+  "commit": "c7ba1c3d9ba6c764ff8053374c3a8d640bdc8ec9",
   "image": "hpretl/iic-osic-tools@sha256:5d6adf1f437cd0f2f8f8614488ec3c247ba8c768f4663a25d5e997b30ccb13b0",
   "result": {
     "top_cell": "slot_4",
     "rebuild_matches_committed_gds": true,
-    "gds_sha256_uncompressed": "fa399a9171a877c8c599fc8110898422c3323fb8982a2941477f41b7798a53f9",
-    "gds_gz_sha256": "5114e73f0c63ff027452ac8f6ba75aa870bc7aca42ad1751685afd3eda713faa",
+    "gds_sha256_uncompressed": "3a08229b7994de9558d4ed054b595590c76a01d125cfcc87c5e905bd8674ff86",
+    "gds_gz_sha256": "9622dabf50d155dbe6af0ff5f892ec2a0e9bf109677e93c3b7d3e12395091a1e",
     "top_cells": [
       "slot_4"
     ],
@@ -19,13 +19,13 @@
       "errors_in_log": 0,
       "rules_executed": 776,
       "density_percent_reported_by_deck": {
-        "comp": 38.159,
-        "poly2": 15.505,
+        "comp": 37.593,
+        "poly2": 15.254,
         "metal1": 48.585,
         "metal2": 47.341,
         "metal3": 50.055,
-        "metal4": 51.168,
-        "metal5": 54.105
+        "metal4": 51.169,
+        "metal5": 54.106
       },
       "clean": true
     },
@@ -91,5 +91,5 @@
     },
     "pass": true
   },
-  "branch": "fix/slot4-digital-output-tieoffs"
+  "branch": "fix/slot4-dig-out-antenna"
 }

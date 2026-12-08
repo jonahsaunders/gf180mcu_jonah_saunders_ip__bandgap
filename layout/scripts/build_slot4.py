@@ -350,16 +350,25 @@ def plan_routes(pins, wrapper_layout):
         "trim-bit band; M5 plate merged with the core's 50.4 um edge strap",
     )
 
-    # Each output lands on its own marked M3 neck. A narrow M3 collector
-    # joins the far terminals to the existing five-metal DVSS stripe.
+    # Each output lands on its own marked M3 neck. Keep the common collector
+    # off the ground stripe until M5 so the harness gates see only the local
+    # VIA3 cuts when VIA3 is etched.
     for pin in DIG_OUT:
         _, bottom, right, _ = pin_um(pin, M3)
         y = bottom + 0.005
         plan.add("dvss", M3, right, y, 3.30, y + TIE_WIDTH)
         plan.rm3_markers.append(box(2.40, y, 2.40 + TIE_LENGTH, y + TIE_WIDTH))
     collector_top = um(max(marker.top for marker in plan.rm3_markers))
-    plan.add("dvss", M3, 3.00, 147.50, 3.30, collector_top)
-    plan.note("dig_out[0..11]", "individual rm3 resistors to the vss_3v3 strap on M3")
+    plan.add("dvss", M3, 3.00, 149.00, 3.30, collector_top)
+    # Two staggered 2x2 via fields in the gap above the ground stripe.
+    plan.add("dvss", M3, 3.00, 149.00, 5.45, 150.30)
+    plan.add("dvss", M4, 4.15, 149.00, 6.25, 150.30)
+    plan.add("dvss", M5, 4.95, 147.50, 6.25, 150.30)
+    plan.note(
+        "dig_out[0..11]",
+        "individual rm3 resistors share an M3 collector; a local M4 landing "
+        "and an M5 bridge connect it to vss_3v3",
+    )
 
     # ---- b0..b6 -> dig_in[0..6] -------------------------------------------
     # The pins are 0.29 um metal-3 lines on a 0.58 um pitch. Each leaves the
@@ -575,6 +584,39 @@ def extract_nets(layout, cell_name):
     return nets, resistors
 
 
+def check_output_collector(layout, pins):
+    """Extract the physical output conductor through VIA4, before M5 exists."""
+    top = layout.cell(TOP)
+    nets = k.LayoutToNetlist(k.RecursiveShapeIterator(layout, top, []))
+    stack = STACK[:-1]
+    layers = {
+        n: nets.make_polygon_layer(layout.layer(n, 0), f"l{n}") for n in stack
+    }
+    fuse = nets.make_polygon_layer(layout.layer(FUSETOP, 0), "fusetop")
+    layers[VIA4] = layers[VIA4] - fuse
+    # The antenna deck treats the marked rm3 necks as continuous physical M3.
+    for layer in layers.values():
+        nets.connect(layer)
+    for lower, upper in zip(stack, stack[1:]):
+        nets.connect(layers[lower], layers[upper])
+    nets.extract_netlist()
+    outputs = [nets.probe_net(layers[M3], pins[pin][1].center()) for pin in DIG_OUT]
+    if any(net is None for net in outputs) or len({net.cluster_id for net in outputs}) != 1:
+        raise RuntimeError("digital output pins do not share one physical collector")
+    collector = outputs[0]
+    # Probe the M3 ground stripe below the bridge (y = 118..148 um).
+    ground = nets.probe_net(layers[M3], k.Point(nm(8.0), nm(140.0)))
+    if ground is None or ground.cluster_id == collector.cluster_id:
+        raise RuntimeError("output collector must be isolated from DVSS before M5")
+    counts = {
+        name: nets.shapes_of_net(collector, layers[n], True).count()
+        for name, n in (("via3", VIA3), ("via4", VIA4))
+    }
+    if counts != {"via3": 4, "via4": 4}:
+        raise RuntimeError(f"expected one local 2x2 array per output collector via: {counts}")
+    return counts
+
+
 def check(layout, wrapper_layout, plan):
     """Geometric and connectivity checks; raises on the first failure."""
     top = layout.cell(TOP)
@@ -765,6 +807,7 @@ def check(layout, wrapper_layout, plan):
             f"expected one rm3 from each digital output to DVSS: {resistors}"
         )
     report["rm3_ties_to_vss_3v3"] = DIG_OUT
+    report["output_collector_cuts_before_m5"] = check_output_collector(layout, pins)
     expected_groups = {frozenset((a, b)) for a, b in PIN_MAP.items()}
     labeled = {names for names in slot_nets if names}
     harness_names = set().union(*[names for names in wrapper_nets if names])

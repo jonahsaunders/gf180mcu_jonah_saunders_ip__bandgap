@@ -52,7 +52,7 @@
       "30 um stripe and riser, all five metals strapped (M3/M4 stop where the trim bits cross); two 24 um M4 underpasses, M3 doubled outside the trim-bit band; M5 plate merged with the core's 50.4 um edge strap"
     ],
     "dig_out[0..11]": [
-      "individual rm3 resistors to the vss_3v3 strap on M3"
+      "individual rm3 resistors share an M3 collector; a local M4 landing and an M5 bridge connect it to vss_3v3"
     ],
     "b0..b6": [
       "2 um tracks: M3 pad at the pin row, M4 riser, M3+M4 in parallel for the 465 um run, 23 um M5 bridge, M3 for the last 77 um into the core pads; 12 cuts at every layer change"
@@ -61,14 +61,14 @@
   "checks": {
     "via35_cuts": 53256,
     "via38_cuts": 48036,
-    "via40_cuts": 60652,
-    "via41_cuts": 57360,
+    "via40_cuts": 60656,
+    "via41_cuts": 57364,
     "density_percent": {
       "comp": 37.59,
       "poly2": 15.25,
       "metal1": 48.59,
       "metal2": 47.34,
-      "metal3": 50.05,
+      "metal3": 50.06,
       "metal4": 51.17,
       "metal5": 54.11
     },
@@ -95,6 +95,10 @@
       "dig_out[10]",
       "dig_out[11]"
     ],
+    "output_collector_cuts_before_m5": {
+      "via3": 4,
+      "via4": 4
+    },
     "metal_nets": {
       "core": 73,
       "wrapper": 70,
@@ -131,5 +135,5 @@
       "vbias"
     ]
   },
-  "gds_sha256_uncompressed": "69389f8934bc3144f9cfa2e6ee720f130ae885943315e9e47f047808b13f38c4"
+  "gds_sha256_uncompressed": "3a08229b7994de9558d4ed054b595590c76a01d125cfcc87c5e905bd8674ff86"
 }
