@@ -10,7 +10,6 @@ on:
   push:
     branches:
       - main
-      - fix/slot4-dig-out-antenna
     paths:
       - "gds/**"
       - "layout/slot4/**"

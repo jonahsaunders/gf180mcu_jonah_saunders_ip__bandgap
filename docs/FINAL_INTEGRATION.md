@@ -2,11 +2,11 @@
 
 The bandgap reference is integrated into **slot 4** of the Chipalooza GF180MCU harness. This page holds everything about that integration: what is submitted, how the core is placed and wired, how it was verified, and what still needs a decision. The review of the core's own power rails is separate: [power-rail review and before/after results](POWER_RAIL_REVIEW.md).
 
-[`gds/slot_4.gds.gz`](../gds/slot_4.gds.gz) is the submission layout: top cell `slot_4`, with the same outline, origin and pins as the harness's `slot4_wrapper.gds`, the released bandgap core inside, and wiring from the core to the harness pins. Tim Edwards reported 41 DCF.4 and 16 DPF.4 markers on the integrated chip. The revised slot leaves an 11 µm inset for slot-generated COMP and POLY2 fill along the bottom and left edges. A KLayout check against neighboring harness COMP reproduced both counts on the previous GDS and returned zero for each on this revision.
+[`gds/slot_4.gds.gz`](../gds/slot_4.gds.gz) is the submission layout: top cell `slot_4`, with the same outline, origin and pins as the harness's `slot4_wrapper.gds`, the released bandgap core inside, and wiring from the core to the harness pins. Tim Edwards reported 41 DCF.4 and 16 DPF.4 markers on the integrated chip. The revised slot leaves an 11 µm inset for slot-generated COMP and POLY2 fill along the bottom and left edges. A KLayout check against neighboring harness COMP reproduced both counts on the original filled layout and returned zero for each on the M5 bridge revision.
 
 [![Layered view of the whole slot 4 layout](images/slot4-design.png)](images/slot4-design.png)
 
-The whole-slot view is rendered from the submission GDS. The digital pin row is on the left and the dedicated pad pins are on the right. Layer heights are illustrative.
+The whole-slot view shows the original tie-off layout. Panel (c) in the wiring figure below shows the revised bridge. The digital pin row is on the left and the dedicated pad pins are on the right. Layer heights are illustrative.
 
 [![Layered view of the released bandgap core](images/bandgap-design.png)](images/bandgap-design.png)
 
@@ -14,7 +14,7 @@ The released core on its own. In the slot it is mirrored top to bottom and sits 
 
 [![Slot 4 wiring by net, with three details](../layout/slot4/slot4-integration.png)](../layout/slot4/slot4-integration.png)
 
-Panels (a) and (b) show the output plate and the supply crossing at the core edge. Panel (c) shows the digital pin row, with an orange marker for each of the twelve M3 tie-off resistors.
+Panels (a) and (b) show the output plate and the supply crossing at the core edge. Panel (c) shows the twelve M3 tie resistors in orange and the M5 bridge into digital ground at the bottom of the pin row.
 
 ## What is in the slot
 
@@ -34,11 +34,9 @@ Panels (a) and (b) show the output plate and the supply crossing at the core edg
 | `dvss` | `vss_3v3` | Kept separate from `avss` inside the slot |
 | `b0` … `b6` | `dig_in[0]` … `dig_in[6]` | Trim code, 3.3 V logic, `b0` is the LSB; the review simulations use code 72 |
 
-Each unused 3.3 V digital output (`dig_out[0]` through `dig_out[11]`) connects to `vss_3v3` through its own 0.50 µm × 0.28 µm M3 resistor (`rm3`). A short M3 collector joins the slot’s existing digital-ground strap. Each resistor gives the harness multiplexer a defined low while preserving its input’s port name for LVS.
+Each unused 3.3 V digital output (`dig_out[0]` through `dig_out[11]`) connects to `vss_3v3` through its own 0.50 µm × 0.28 µm M3 resistor (`rm3`). The twelve ground-side terminals share an M3 collector. A 2 × 2 VIA3 array connects it to a local M4 landing, and a staggered 2 × 2 VIA4 array connects that landing to an M5 bridge. Only the M5 bridge reaches the ground strap. Each resistor gives the harness multiplexer a defined low while preserving its input’s port name for LVS.
 
-[![Twelve marked M3 resistors connect the digital outputs to the 3.3 V ground strap](images/slot4-tieoff-after.png)](images/slot4-tieoff-after.png)
-
-The close-up is rotated 90° clockwise so the bit numbers read left to right. [Pin row before the tie-offs](images/slot4-tieoff-before.png).
+Historical pin-row views show the [original M3 ground connection](images/slot4-tieoff-after.png) and the [pins before the tie resistors](images/slot4-tieoff-before.png).
 
 Only the original pin metal is present on `s4_an[1]`, `dig_in[7..23]`, `analog_bus0..3`, `vbias`, `ibias0`, `ibias1`, `clk`, `reset`, `enable`.
 
@@ -57,7 +55,7 @@ The output was the priority: the core's vref strap ends on the core edge and ope
 | `dvss` | Stripe and riser from the pin, underpass, plate merged with the core's 50.4 µm edge strap | 30 µm; underpass 2 × 24 µm | Stripe M1–M5; underpass M4, M3 where the trim bits do not run |
 | `b0`–`b6` | 0.29 µm pin lines step onto 2 µm pads within 25 µm of the pin row; 463–482 µm run; 23 µm bridge; 77 µm stub into the core pads | 2 µm | Run M3+M4 in parallel, bridge M5, stub M3; 12 cuts at each layer change |
 
-No single piece of metal is wider than 30 µm, the limit above which the deck requires slots (MSLOT.1). Vias are 2 × 2 clusters on a fixed 1.6 µm lattice, dense where current changes layer and at least every 6.4 µm along the straps: 219,304 cuts in total.
+No single piece of metal is wider than 30 µm, the limit above which the deck requires slots (MSLOT.1). Vias are 2 × 2 clusters on a fixed 1.6 µm lattice, dense where current changes layer and at least every 6.4 µm along the straps: 219,312 cuts in total.
 
 The supply wiring is deliberately generous for a block that draws about 24–32 µA. By geometry the `avdd` stripes are about 6 squares and the `avss` stripes about 10 squares of five-metal strap, followed for `avss` by about 15 squares of channel. No resistance or capacitance figure is quoted because the slot wiring has not been extracted; the [power-rail review](POWER_RAIL_REVIEW.md) gives the extracted supply paths inside the core.
 
@@ -71,20 +69,25 @@ The first version matched LVS but failed DRC with 17 violations. All three cause
 
 ## Verification
 
-The edge-fill revision removes 119 dummy COMP and 42 dummy POLY2 squares. The rebuilt GDS matches its recorded hash, and the standalone GF180MCU-D LVS comparison matches. KLayout 0.30.5 ran 752 standalone non-antenna DRC rules with zero markers. Its antenna evaluator cannot execute the `copy()` expression in the deck. The full-chip DRC rerun and identification of the antenna net Tim reported are pending.
+Tim traced the integrated VIA3 antenna marker to the harness gates on the twelve unused digital outputs. Physical extraction of the slot GDS treats the marked resistor necks as continuous M3, as the antenna deck does. Both revisions join all twelve pins at that stage. A GDS element comparison confined every change to the 3.25 µm × 9.50 µm tie-off area.
 
-The neighboring COMP used for the two spacing checks comes from the substrate divider, project control area and power-switch guard rings in [harness revision `b994429`](https://github.com/RTimothyEdwards/gf180mcu_ocd_chipalooza/tree/b99442921ddad53ec3104e06c12c8bbd43274892).
+| Slot geometry on the output conductor | Original M3 tie | Revised M5 bridge |
+| --- | ---: | ---: |
+| VIA3 cuts at the VIA3 etch step | 8,784 | 4 |
+| VIA4 cuts at the VIA4 etch step | 8,484 | 4 |
+| Ground strap connected through VIA4 | Yes | No |
+| Ground strap connected after M5 | Yes | Yes |
 
-### Previous tie-off revision
+The edge-fill check also returned zero DCF.4 and DPF.4 markers against the neighboring substrate and guard-ring COMP in [harness revision `b994429`](https://github.com/RTimothyEdwards/gf180mcu_ocd_chipalooza/tree/b99442921ddad53ec3104e06c12c8bbd43274892).
 
-The pinned IIC-OSIC-TOOLS image verified the tie-off GDS in [`slot4-verify.yml`](../.github/workflows/slot4-verify.yml) at commit `4266fe2`. [Workflow run](https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/47555875087). The workflow reruns on every push to `main` that touches the slot's files. The printed verdict is saved as [`layout/slot4/verification.json`](../layout/slot4/verification.json).
+The pinned IIC-OSIC-TOOLS image rebuilt the M5 bridge GDS and ran the GF180MCU-D decks on `slot_4` at commit `c7ba1c3`. The full-chip DRC rerun is pending. [Verification run](https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/48152695543) · [Machine-readable verdict](../layout/slot4/verification.json)
 
 | Check | Result |
 | --- | --- |
-| Rebuild from source equals the committed GDS | Yes; uncompressed SHA-256 `fa399a91…8a53f9` |
+| Rebuild from source equals the committed GDS | Yes; uncompressed SHA-256 `3a08229b…674ff86` |
 | Foundry DRC, top cell `slot_4`, flat | 0 violations, 776 rules executed |
 | Antenna rules | Included in the same deck run, 0 violations |
-| Density reported by the deck | COMP 38.2 %, poly 15.5 %, M1 48.6 %, M2 47.3 %, M3 50.1 %, M4 51.2 %, M5 54.1 % |
+| Density reported by the deck | COMP 37.6 %, poly 15.3 %, M1 48.6 %, M2 47.3 %, M3 50.1 %, M4 51.2 %, M5 54.1 % |
 | Foundry LVS against [`slot_4.spice`](../layout/slot4/slot_4.spice) | Match, 125 combined devices on each side, including 12 `rm3` resistors |
 | Top-level nets extracted by LVS | `avdd,vdd_5v0` · `avss,vss_5v0` · `dvdd,vdd_3v3` · `dvss,vss_3v3` · `s4_an[0],vref` · `b0,dig_in[0]` … `b6,dig_in[6]` · twelve distinct `dig_out` pins |
 
@@ -106,7 +109,7 @@ bash layout/verify_slot4.sh                    # foundry DRC and LVS, inside the
 
 These need a decision from the designer or the harness maintainer before the slot is frozen.
 
-- **Harness DRC rerun.** Repeat the chip-level DRC on the edge-fill revision. Tim also reported an antenna violation on the previous assembled chip. The rule and affected net are needed to choose a routing change.
+- **Harness DRC rerun.** Integrate the M5 bridge GDS and rerun chip-level DRC to confirm that the `dig_out` VIA3 antenna marker and both edge-fill spacing rules clear in the assembled chip.
 - **Trim code at power-up and on deselect.** The core has no stored default. The harness latches power up in an arbitrary state, and the harness procedure writes zeros before a slot is deselected, so the trim code has to be written each time slot 4 is selected: put the code on the digital bus and pulse `dig_ena`.
 - **Output loading.** vref is a high-impedance output, and the wrapper's analog pin is the direct pad connection, not the pad's ESD-resistor pin. Measure it with a high-impedance instrument or a buffer.
 - **Supply choice.** `avdd` uses the gated 5 V rail and `dvdd` the gated 3.3 V rail. Confirm these are the intended operating supplies.

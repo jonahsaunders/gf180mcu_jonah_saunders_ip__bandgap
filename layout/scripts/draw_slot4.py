@@ -180,7 +180,7 @@ def main():
             (474, 182, 600, 246),
             "b",
         ),
-        ("Digital pin row\n12 rm3 tie-offs in orange", (-1, 146, 10.5, 163), "c"),
+        ("Digital output ties\nM5 bridge to ground", (-1, 146, 10.5, 163), "c"),
     ]
     for column, (title, window, tag) in enumerate(zooms):
         ax = fig.add_subplot(grid[1, column])
