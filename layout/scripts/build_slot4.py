@@ -890,6 +890,12 @@ def main():
         + flat_region(core_layout, core_cell, POLY, 4)
     ).merged()
     choose_poly_fill(plan, core_poly.area(), wrapper_layout.top_cell().bbox().area())
+    # The harness substrate contact and switch guard ring approach the bottom
+    # and left edges. Drop whole COMP/poly tiles one pitch (8 um) farther in
+    # than the original 3 um inset, after selecting the interior pattern.
+    edge_window = k.Region(box(11.0, 11.0, *FILL_REGION[2:]))
+    for layer in (COMP, POLY):
+        plan.fill[layer] = plan.fill[layer].inside(edge_window)
     layout, wrapper_layout = assemble(plan)
     report = check(layout, wrapper_layout, plan)
     data = write_gds(layout)
