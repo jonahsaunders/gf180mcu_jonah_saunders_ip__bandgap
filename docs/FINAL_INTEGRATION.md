@@ -36,6 +36,10 @@ Panels (a) and (b) show the output plate and the supply crossing at the core edg
 
 Each unused 3.3 V digital output (`dig_out[0]` through `dig_out[11]`) connects to `vss_3v3` through its own 0.50 µm × 0.28 µm M3 resistor (`rm3`). The twelve ground-side terminals share an M3 collector. A 2 × 2 VIA3 array connects it to a local M4 landing, and a staggered 2 × 2 VIA4 array connects that landing to an M5 bridge. Only the M5 bridge reaches the ground strap. Each resistor gives the harness multiplexer a defined low while preserving its input’s port name for LVS.
 
+[![Matched GDS close-ups of the twelve output ties, showing the original M3 connection to the ground strap and the revised M4 landing and M5 bridge](images/slot4-output-antenna-before-after.png)](images/slot4-output-antenna-before-after.png)
+
+Both panels show the same area at the same scale. The VIA3 totals count every cut connected to the output pins across slot 4 at the VIA3 etch step. [Original GDS](https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/blob/5045702de4e9f4ae722097e0fd121e924233b1d1/gds/slot_4.gds.gz) · [M5 bridge GDS](../gds/slot_4.gds.gz).
+
 Historical pin-row views show the [original M3 ground connection](images/slot4-tieoff-after.png) and the [pins before the tie resistors](images/slot4-tieoff-before.png).
 
 Only the original pin metal is present on `s4_an[1]`, `dig_in[7..23]`, `analog_bus0..3`, `vbias`, `ibias0`, `ibias1`, `clk`, `reset`, `enable`.
