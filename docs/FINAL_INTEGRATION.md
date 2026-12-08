@@ -2,7 +2,7 @@
 
 The bandgap reference is integrated into **slot 4** of the Chipalooza GF180MCU harness. This page holds everything about that integration: what is submitted, how the core is placed and wired, how it was verified, and what still needs a decision. The review of the core's own power rails is separate: [power-rail review and before/after results](POWER_RAIL_REVIEW.md).
 
-[`gds/slot_4.gds.gz`](../gds/slot_4.gds.gz) is the submission layout: top cell `slot_4`, with the same outline, origin and pins as the harness's `slot4_wrapper.gds`, the released bandgap core inside, and wiring from the core to the harness pins. It passes the installed, unedited foundry DRC (0 violations, 776 rules including antenna, density, dummy-fill and metal-slot checks) and LVS. The harness's own top-level assembly, fill and LVS have not been run on it.
+[`gds/slot_4.gds.gz`](../gds/slot_4.gds.gz) is the submission layout: top cell `slot_4`, with the same outline, origin and pins as the harness's `slot4_wrapper.gds`, the released bandgap core inside, and wiring from the core to the harness pins. Tim Edwards reported 41 DCF.4 and 16 DPF.4 markers on the integrated chip. The revised slot leaves an 11 µm inset for slot-generated COMP and POLY2 fill along the bottom and left edges. A KLayout check against neighboring harness COMP reproduced both counts on the previous GDS and returned zero for each on this revision.
 
 [![Layered view of the whole slot 4 layout](images/slot4-design.png)](images/slot4-design.png)
 
@@ -71,6 +71,12 @@ The first version matched LVS but failed DRC with 17 violations. All three cause
 
 ## Verification
 
+The edge-fill revision removes 119 dummy COMP and 42 dummy POLY2 squares. The rebuilt GDS matches its recorded hash, and the standalone GF180MCU-D LVS comparison matches. KLayout 0.30.5 ran 752 standalone non-antenna DRC rules with zero markers. Its antenna evaluator cannot execute the `copy()` expression in the deck. The full-chip DRC rerun and identification of the antenna net Tim reported are pending.
+
+The neighboring COMP used for the two spacing checks comes from the substrate divider, project control area and power-switch guard rings in [harness revision `b994429`](https://github.com/RTimothyEdwards/gf180mcu_ocd_chipalooza/tree/b99442921ddad53ec3104e06c12c8bbd43274892).
+
+### Previous tie-off revision
+
 The pinned IIC-OSIC-TOOLS image verified the tie-off GDS in [`slot4-verify.yml`](../.github/workflows/slot4-verify.yml) at commit `4266fe2`. [Workflow run](https://github.com/jonahsaunders/gf180mcu_jonah_saunders_ip__bandgap/actions/runs/47555875087). The workflow reruns on every push to `main` that touches the slot's files. The printed verdict is saved as [`layout/slot4/verification.json`](../layout/slot4/verification.json).
 
 | Check | Result |
@@ -100,7 +106,7 @@ bash layout/verify_slot4.sh                    # foundry DRC and LVS, inside the
 
 These need a decision from the designer or the harness maintainer before the slot is frozen.
 
-- **Harness top level not run.** The slot was verified on its own. The harness `get_project_gds.sh` placement, Magic/netgen top-level LVS, top-level fill and the chip-level DRC were not run here. The slot already carries its own dummy fill; the harness fill step should be checked against it.
+- **Harness DRC rerun.** Repeat the chip-level DRC on the edge-fill revision. Tim also reported an antenna violation on the previous assembled chip. The rule and affected net are needed to choose a routing change.
 - **Trim code at power-up and on deselect.** The core has no stored default. The harness latches power up in an arbitrary state, and the harness procedure writes zeros before a slot is deselected, so the trim code has to be written each time slot 4 is selected: put the code on the digital bus and pulse `dig_ena`.
 - **Output loading.** vref is a high-impedance output, and the wrapper's analog pin is the direct pad connection, not the pad's ESD-resistor pin. Measure it with a high-impedance instrument or a buffer.
 - **Supply choice.** `avdd` uses the gated 5 V rail and `dvdd` the gated 3.3 V rail. Confirm these are the intended operating supplies.

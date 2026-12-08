@@ -64,8 +64,8 @@
     "via40_cuts": 60652,
     "via41_cuts": 57360,
     "density_percent": {
-      "comp": 38.16,
-      "poly2": 15.5,
+      "comp": 37.59,
+      "poly2": 15.25,
       "metal1": 48.59,
       "metal2": 47.34,
       "metal3": 50.05,
@@ -73,8 +73,8 @@
       "metal5": 54.11
     },
     "dummy_squares": {
-      "comp": 3560,
-      "poly2": 695,
+      "comp": 3441,
+      "poly2": 653,
       "metal1": 3465,
       "metal2": 7377,
       "metal3": 7118,
@@ -131,5 +131,5 @@
       "vbias"
     ]
   },
-  "gds_sha256_uncompressed": "fa399a9171a877c8c599fc8110898422c3323fb8982a2941477f41b7798a53f9"
+  "gds_sha256_uncompressed": "69389f8934bc3144f9cfa2e6ee720f130ae885943315e9e47f047808b13f38c4"
 }

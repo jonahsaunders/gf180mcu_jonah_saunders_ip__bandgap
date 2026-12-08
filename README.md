@@ -36,9 +36,10 @@ the core measures 682.8 × 396.76 µm. Build instructions and tool versions
 are in [layout/README.txt](layout/README.txt).
 
 The released core has zero reported DRC violations with the pinned deck,
-and LVS matches all 533 device units. The slot-4 layout,
-[`gds/slot_4.gds.gz`](gds/slot_4.gds.gz), also passes DRC and LVS on its own;
-the harness top level has not been run. See
+and LVS matches all 533 device units. The previous slot release passed standalone DRC and LVS. For the edge-fill
+revision, the two harness-edge spacing checks give zero markers, standalone
+LVS matches, and all 752 standalone non-antenna DRC rules pass. The full-chip
+rerun and identification of the reported antenna net are pending. See
 [Final Integration](docs/FINAL_INTEGRATION.md).
 
 ### Chipalooza harness integration
